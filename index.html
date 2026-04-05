@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>WebGIS Cờ Đỏ</title>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        #map { width: 100%; height: 600px; }
+        .info { padding: 6px 8px; font: 14px Arial; background: white; background: rgba(255,255,255,0.8); border-radius: 5px; box-shadow: 0 0 15px rgba(0,0,0,0.2); }
+        .legend { line-height: 18px; color: #555; }
+        .legend i { width: 18px; height: 18px; float: left; margin-right: 8px; opacity: 0.7; }
+    </style>
+</head>
+<body>
+
+<h2 style="text-align: center;">WebGIS Q2 midterm2 of [Họ Tên] - [MSSV]. Study area: Cờ Đỏ, Cần Thơ</h2>
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script src="data.js"></script> 
+
+<script>
+    // 3. Khởi tạo bản đồ
+    var map = L.map('map').setView([10.15, 105.48], 11);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap'
+    }).addTo(map);
+
+    // 4. Hàm chọn màu theo mật độ (Sửa cột pop_density cho đúng tên trong QGIS của bạn)
+    function getColor(d) {
+        return d > 1000 ? '#800026' :
+               d > 500  ? '#BD0026' :
+               d > 200  ? '#E31A1C' :
+               d > 100  ? '#FC4E2A' :
+                          '#FFEDA0';
+    }
+
+    // 5. Hiển thị dữ liệu từ biến "madata" trong file data.js
+    L.geoJson(madata, {
+        style: function(feature) {
+            return {
+                fillColor: getColor(feature.properties.pop_density), // <-- SỬA TÊN CỘT Ở ĐÂY
+                weight: 1, color: 'white', fillOpacity: 0.7
+            };
+        },
+        onEachFeature: function (feature, layer) {
+            // Hiển thị tên xã (Sửa "Ten_Xa" cho đúng tên cột trong QGIS của bạn)
+            layer.bindTooltip(feature.properties.Ten_Xa, {permanent: true, direction: "center"});
+        }
+    }).addTo(map);
+
+    // 6. Chú thích ở góc TRÊN bên PHẢI (topright)
+    var legend = L.control({position: 'topright'});
+    legend.onAdd = function (map) {
+        var div = L.DomUtil.create('div', 'info legend'),
+            grades = [0, 100, 200, 500, 1000];
+        div.innerHTML += '<strong>Mật độ dân số</strong><br>';
+        for (var i = 0; i < grades.length; i++) {
+            div.innerHTML += '<i style="background:' + getColor(grades[i] + 1) + '"></i> ' +
+                grades[i] + (grades[i + 1] ? '&ndash;' + grades[i + 1] + '<br>' : '+');
+        }
+        return div;
+    };
+    legend.addTo(map);
+</script>
+</body>
+</html>
